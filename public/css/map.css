@@ -8,6 +8,8 @@
     color: var(--color-text);
     background-color: var(--color-background);
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     box-sizing: border-box;
   }
   
@@ -454,6 +456,7 @@
   
   .expedition-container {
       height: 100vh;
+      height: 100dvh;
       display: grid;
       grid-template-areas: 
           "header header"
@@ -668,7 +671,7 @@
 
   .current-location {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: var(--space-8);
       margin-bottom: var(--space-16);
       padding: var(--space-8);
@@ -679,6 +682,8 @@
   .status-indicator {
       width: 12px;
       height: 12px;
+      margin-top: 5px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: #ffd700;
   }
@@ -885,7 +890,10 @@
       position: relative;
       width: min(92vw, 480px);
       max-height: 85vh;
-      overflow-y: auto;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: #5c4054;
       border: 2px solid #422d3c;
       border-radius: var(--radius-lg);
@@ -897,16 +905,33 @@
       padding: var(--space-24);
   }
 
+  .detailed-log-handle {
+      display: none;
+  }
+
+  .detailed-log-body {
+      overflow-y: auto;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+  }
+
   .detailed-log-close {
       position: absolute;
       top: 8px;
-      right: 12px;
+      right: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: none;
       border: none;
       color: #ffd700;
       font-size: var(--font-size-3xl);
       line-height: 1;
       cursor: pointer;
+      z-index: 1;
   }
 
   .detailed-log-close:hover {
@@ -915,7 +940,7 @@
 
   .detailed-log-body .popup-title {
       font-size: var(--font-size-2xl);
-      padding-right: var(--space-24);
+      padding-right: 44px;
   }
 
   .detailed-log-photo {
@@ -984,159 +1009,366 @@
       }
   }
   
-  /* Mobile Responsive Design */
+  /* Phones and tablets: stack the expedition, keep the desktop grid above 1024px. */
   @media (max-width: 1024px) {
+      body {
+          overflow-x: hidden;
+          overflow-y: auto;
+      }
+
+      body.modal-open {
+          overflow: hidden;
+      }
+
+      .expedition-container > * {
+          min-width: 0;
+      }
 
       .expedition-container {
-        grid-template-areas: 
-            "header"
-            "map"
-            "legend"
-            "info";
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr auto auto;
+          height: auto;
+          min-height: 100vh;
+          min-height: 100dvh;
+          grid-template-areas:
+              "header"
+              "map"
+              "toolbar"
+              "legend"
+              "info";
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto auto auto auto;
+          padding:
+              max(var(--space-8), env(safe-area-inset-top))
+              max(var(--space-8), env(safe-area-inset-right))
+              max(var(--space-16), env(safe-area-inset-bottom))
+              max(var(--space-8), env(safe-area-inset-left));
+      }
+
+      #mapHeader {
+          position: sticky;
+          top: 0;
+          z-index: 1500;
       }
 
       .logpose-header {
-        flex-direction: column;
-        gap: var(--space-8);
-        padding: 9px;
-        justify-content: center;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--space-4);
+          padding: 10px 12px;
+          justify-content: center;
+          background:
+              linear-gradient(180deg, rgba(62, 40, 32, 0.96), rgba(42, 32, 48, 0.94));
+          backdrop-filter: blur(10px);
+      }
+
+      .logpose-titles {
+          justify-content: center;
+          width: 100%;
+          max-width: 100%;
+          padding-left: 0;
+          gap: 0;
       }
 
       .logpose-title {
-        font-size: 17px;
-        letter-spacing: 1px;
-        padding-top: 1px;
-      }
-
-      .expedition-container {
-        min-height: 100vh;
-        height: auto;    /* Allow height to grow */
-      }
-      
-      body {
-        overflow: auto;  /* Allow page scrolling */
-      }
-      
-      .logpose-titles {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        padding-left: 7px;
+          font-size: clamp(18px, 5vw, 24px);
+          letter-spacing: 1px;
+          padding-top: 0;
       }
 
       .logpose-subtitle {
-        display: none;
+          display: none;
       }
 
       .logpose-navbar {
-        display: flex;
-        justify-content: center;
-        width: 100%;
+          justify-content: center;
+          width: 100%;
+      }
+
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 4px;
       }
 
       .logpose-navbar .nav_bar_lg .desktop_nav_menu .nav_li_projects {
-        font-size: 13px;
-        padding: 6px 10px;
-        margin-right: 0.4rem;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 44px;
+          margin-right: 0;
+          padding: 8px 14px;
+          font-size: 15px;
       }
 
-      .logpose-navbar .nav_bar_lg .desktop_nav_menu .nav_li_projects:last-child {
-        margin-right: 0;
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu .nav_li_projects[aria-current="page"] {
+          background-color: #b69c09;
+          color: #fff;
       }
 
-      .expedition-map {
-        order: 1;
-        height: 42vh;
-        min-height: 240px;
-        max-height: 60vh;
-        flex: 0 0 50vh;
+      #map.expedition-map {
+          height: clamp(340px, 56dvh, 640px);
+          min-height: 300px;
+          max-height: none;
       }
 
       .expedition-legend {
-        order: 3;
-        height: 18vh;
-        min-height: 60px;
-        max-height: 32vh;
-        flex: 0 0 25vh;
-        overflow-y: auto;
+          height: auto;
+          min-height: 0;
+          max-height: none;
+          overflow: visible;
+      }
+
+      #journeyInfo {
+          overflow: visible;
       }
 
       .journey-info {
-        order: 4;
-        flex: 1 1 auto;
-        min-height: 160px;
-        max-height: unset;  /* Appears only after you scroll, uses remaining space */
+          height: auto;
+          min-height: 0;
+          max-height: none;
       }
 
-      .journey-info h3 {
-        font-size: 15px;
+      .journey-info h3,
+      .legend-title {
+          font-size: var(--font-size-lg);
+      }
+
+      .stat-item,
+      .stat-item-last {
+          align-items: baseline;
+          gap: var(--space-12);
+          padding: var(--space-8);
       }
 
       .stat-label,
       .stat-value {
-        font-size: var(--font-size-xs);
+          font-size: var(--font-size-sm);
       }
 
-      /* Shrink overall popup wrapper for mobile */
-      .leaflet-popup-content-wrapper {
-        min-width: 140px !important;
-        max-width: 220px !important;
-        padding: 4px !important;
-      }
-      /* Shrink content, fonts, and internal margins */
-      .leaflet-popup-content {
-        font-size: 11px !important;
-        margin: 6px !important;
-        padding: 0 !important;
-      }
-      /* Optional: reduce spacing in your custom popup content */
-      .expedition-popup {
-        min-width: 140px !important;
-        max-width: 280px !important;
-        padding: 4px !important;
-      }
-      .popup-title {
-        font-size: 13px !important;
-        margin-bottom: 2px !important;
-        padding-bottom: 2px !important;
-      }
-      .popup-description,
-      .popup-status,
-      .popup-dates,
-      .popup-highlights {
-        font-size: 10px !important;
-        margin: 3px 0 !important;
+      .stat-label {
+          min-width: 0;
       }
 
-      .legend-title {
-        font-size: 15px;
-        margin: 0 0 var(--space-10) 0;
-        padding-bottom: var(--space-6);
+      .stat-value {
+          flex-shrink: 0;
+          text-align: right;
       }
 
       .legend-items {
-        display: grid;
-        flex-direction: column;
-        gap: var(--space-8);
-        grid-template-columns: repeat(2, 1fr);
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-8);
+      }
+
+      .legend-item {
+          min-width: 0;
+          min-height: 40px;
       }
 
       .legend-icon {
-        font-size: 10px;
-        width: 22px;
-        text-align: center;
-      }
-    
-      .legend-label {
-          font-size: var(--font-size-xs);
-          font-weight: var(--font-weight-medium);
+          font-size: var(--font-size-lg);
+          width: 28px;
+          flex-shrink: 0;
       }
 
+      .legend-label {
+          font-size: var(--font-size-sm);
+          min-width: 0;
+      }
+
+      /* Popups stay inside the map and scroll instead of being clipped. */
+      .leaflet-popup-content-wrapper {
+          min-width: 0 !important;
+          max-width: min(70vw, 300px) !important;
+          padding: 0 !important;
+      }
+
+      .leaflet-popup-content {
+          font-size: 13px !important;
+          margin: 12px 12px 10px !important;
+          padding: 0 !important;
+          max-height: min(42dvh, 360px);
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+      }
+
+      .expedition-popup {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          width: auto;
+          padding: 0 44px 0 0 !important;
+      }
+
+      .popup-title {
+          font-size: 16px !important;
+          margin-bottom: 6px !important;
+          padding-bottom: 6px !important;
+          padding-right: 28px;
+      }
+
+      .popup-description,
+      .popup-dates,
+      .popup-highlights,
+      .popup-highlights li {
+          font-size: 13px !important;
+          line-height: 1.45;
+      }
+
+      .popup-description,
+      .popup-dates,
+      .popup-highlights {
+          margin: 8px 0 !important;
+      }
+
+      .popup-button {
+          min-height: 44px;
+          font-size: 14px;
+      }
+
+      .leaflet-popup-close-button {
+          width: 36px !important;
+          height: 36px !important;
+          font-size: 22px !important;
+          line-height: 36px !important;
+          padding: 0 !important;
+          background: #5c4054 !important;
+          border-radius: 8px !important;
+      }
+
+      .leaflet-touch .leaflet-control-zoom a,
+      .leaflet-control-zoom a {
+          width: 44px;
+          height: 44px;
+          line-height: 44px;
+          font-size: 22px;
+      }
+
+      .detailed-log-close {
+          width: 44px;
+          height: 44px;
+      }
+  }
+
+  /* Tablets: map stays full width, the two panels sit side by side. */
+  @media (min-width: 721px) and (max-width: 1024px) {
+      body.page-map .expedition-container {
+          grid-template-areas:
+              "header header"
+              "map map"
+              "toolbar toolbar"
+              "info legend";
+          grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      }
+
+      #map.expedition-map {
+          height: clamp(380px, 52dvh, 640px);
+      }
+  }
+
+  /* Phones: one column, a taller map, and a bottom sheet for the detailed log.
+     The header is a single row: title on the left, links on the right. */
+  @media (max-width: 720px) {
+      .logpose-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+          padding: 4px 6px 4px 8px;
+      }
+
+      .logpose-titles {
+          width: auto;
+          max-width: none;
+          flex: 0 1 auto;
+          min-width: 0;
+          justify-content: flex-start;
+      }
+
+      .logpose-title {
+          font-size: 15px;
+          letter-spacing: 0;
+          white-space: nowrap;
+      }
+
+      .logpose-anchor {
+          font-size: 0.85em;
+      }
+
+      .logpose-navbar {
+          width: auto;
+          flex: 0 0 auto;
+          justify-content: flex-end;
+          min-width: 0;
+      }
+
+      .logpose-navbar .nav_bar_lg {
+          width: auto;
+      }
+
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu {
+          flex-wrap: nowrap;
+          justify-content: flex-end;
+          gap: 2px;
+      }
+
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu .nav_li_projects {
+          min-height: 44px;
+          min-width: 44px;
+          padding: 0 7px;
+          font-size: 13px;
+          white-space: nowrap;
+          flex: 0 0 auto;
+      }
+
+      #map.expedition-map {
+          height: clamp(300px, 58dvh, 520px);
+      }
+
+      .detailed-log-modal {
+          align-items: flex-end;
+          padding: 0;
+      }
+
+      .detailed-log-content {
+          width: 100%;
+          max-width: 100%;
+          max-height: min(92dvh, 100%);
+          border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+          border-bottom: none;
+          padding:
+              var(--space-12)
+              var(--space-16)
+              max(var(--space-16), env(safe-area-inset-bottom));
+      }
+
+      .detailed-log-handle {
+          display: block;
+          width: 40px;
+          height: 4px;
+          margin: 2px auto 10px;
+          border-radius: var(--radius-full);
+          background: rgba(255, 215, 0, 0.5);
+          flex-shrink: 0;
+      }
+
+      .detailed-log-body {
+          padding-right: 28px;
+      }
+
+      .detailed-log-body .popup-title {
+          padding-right: 8px;
+      }
   }
   
-/* Map control buttons (top-right, side by side) */
+/* Map focus buttons. On desktop they float over the map; on small screens
+   the toolbar is moved below the map so it never covers a popup. */
+.map-toolbar {
+  position: absolute;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+}
+
 .map-control-btn {
   position: absolute;
   top: 20px;
@@ -1150,6 +1382,7 @@
   justify-content: center;
   color: #ffd700;
   z-index: 1001;
+  pointer-events: auto;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-standard);
@@ -1203,3 +1436,44 @@
     font-size: 4px !important;
     position: 'absolute';
   }
+
+/* These follow the base control rules so they win on small screens. */
+@media (max-width: 1024px) {
+  .map-toolbar {
+    grid-area: toolbar;
+    position: static;
+    inset: auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    z-index: auto;
+    pointer-events: auto;
+    padding: 2px 2px 0;
+  }
+
+  .map-control-btn,
+  .compass-rose,
+  .europe-focus-btn,
+  .occitanie-focus-btn {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (hover: none) {
+  .legend-item:hover,
+  .map-control-btn:hover,
+  .compass-rose:hover,
+  .popup-button:hover {
+    transform: none;
+  }
+
+  .map-control-btn:active {
+    transform: scale(0.96);
+  }
+}

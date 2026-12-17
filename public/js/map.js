@@ -215,6 +215,40 @@ class ExpeditionMap {
             ${photoHTML}
         `;
     }
+
+    // Visible marker stays 20px. On a touch screen the hit box grows to 44px
+    // so a fingertip can land on it; desktop clicks keep the original size.
+    markerIcon(innerHtml, visualSize = 20) {
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        const hit = coarse ? Math.max(visualSize, 44) : visualSize;
+        const offset = (hit - visualSize) / 2;
+        return L.divIcon({
+            className: 'expedition-marker',
+            iconSize: [hit, hit],
+            iconAnchor: [hit / 2, hit / 2],
+            html: `
+                <div style="position:relative;width:${hit}px;height:${hit}px;">
+                    <div style="position:absolute;top:${offset}px;left:${offset}px;width:${visualSize}px;height:${visualSize}px;">
+                        ${innerHtml}
+                    </div>
+                </div>
+            `
+        });
+    }
+
+    popupOptions() {
+        const phone = window.innerWidth <= 720;
+        // Leave the zoom control's column clear so the card isn't tucked under it.
+        const sidePad = phone ? 68 : 24;
+        const maxWidth = phone ? Math.min(280, Math.max(200, window.innerWidth - sidePad - 28)) : 320;
+        return {
+            maxWidth,
+            autoPan: true,
+            autoPanPaddingTopLeft: L.point(sidePad, 16),
+            autoPanPaddingBottomRight: L.point(16, 16),
+            className: 'expedition-popup-wrapper'
+        };
+    }
   
     addMarkers() {
       for (const loc of this.locations) {
@@ -234,9 +268,7 @@ class ExpeditionMap {
             "></div>` : '';
 
         const marker = L.marker(loc.coordinates, {
-          icon: L.divIcon({
-            className: "expedition-marker",
-            html: `
+          icon: this.markerIcon(`
                 <div style="position: relative; width: 20px; height: 20px;">
                     ${pulseHTML}
                     <div style="
@@ -249,16 +281,10 @@ class ExpeditionMap {
                         cursor: pointer;
                     "></div>
                 </div>
-            `,
-            iconSize: [20, 20],
-            iconAnchor: [10, 10]
-          }), pane: 'markerPane'
+            `), pane: 'markerPane'
         });
 
-        marker.bindPopup(this.createPopupContent(loc), {
-            maxWidth: 320,
-            className: 'expedition-popup-wrapper'
-        });
+        marker.bindPopup(this.createPopupContent(loc), this.popupOptions());
         marker.locationId = loc.id;
         marker.addTo(this.markersLayer);
         this.markers.push(marker);
@@ -283,14 +309,9 @@ class ExpeditionMap {
         const bearnCoords = [43.2951, -0.3708]; // Pau, Béarn
 
         const bearnMarker = L.marker(bearnCoords, {
-            icon: L.divIcon({
-                className: 'expedition-marker',
-                html: `<div style="width:20px;height:20px;background:#96705B;border:4px solid #fff;border-radius:50%;box-shadow:0 0 12px #1a1423c0;"></div>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            }),
+            icon: this.markerIcon(`<div style="width:20px;height:20px;background:#96705B;border:4px solid #fff;border-radius:50%;box-shadow:0 0 12px #1a1423c0;"></div>`),
             pane: 'markerPane'
-        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Béarn</h3><p class="popup-description">Pau, at the foot of the Pyrénées — the view of the snow-capped range from the Boulevard des Pyrénées never gets old.</p></div>', { className: 'expedition-popup-wrapper' });
+        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Béarn</h3><p class="popup-description">Pau, at the foot of the Pyrénées — the view of the snow-capped range from the Boulevard des Pyrénées never gets old.</p></div>', this.popupOptions());
         bearnMarker.addTo(this.markersLayer);
 
         const connectorLine = L.polyline([bordeauxCoords, bearnCoords], {
@@ -304,17 +325,12 @@ class ExpeditionMap {
 
         const mergedCoords = [44.6167, -0.5333]; // Saucats — sits between Bordeaux and Béarn
         const mergedMarker = L.marker(mergedCoords, {
-            icon: L.divIcon({
-                className: 'expedition-marker',
-                html: `<div style="position:relative;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 0 12px #1a1423c0;">
+            icon: this.markerIcon(`<div style="position:relative;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 0 12px #1a1423c0;">
                     <span style="position:absolute;top:3.5px;left:3.5px;width:7px;height:7px;background:#96705B;border-radius:50%;"></span>
                     <span style="position:absolute;bottom:3.5px;right:3.5px;width:7px;height:7px;background:#96705B;border-radius:50%;"></span>
-                </div>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            }),
+                </div>`),
             pane: 'markerPane'
-        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Bordeaux & Béarn</h3><p class="popup-description">Home turf, from the port city of Bordeaux to the Pyrénées foothills of Béarn. Zoom in to tell them apart.</p></div>', { className: 'expedition-popup-wrapper' });
+        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Bordeaux & Béarn</h3><p class="popup-description">Home turf, from the port city of Bordeaux to the Pyrénées foothills of Béarn. Zoom in to tell them apart.</p></div>', this.popupOptions());
 
         const MERGE_BELOW_ZOOM = 7;
         const updateMerge = () => {
@@ -348,9 +364,7 @@ class ExpeditionMap {
         const vaudCoords = [46.514, 6.565]; // Lausanne / Morges area, Vaud, Switzerland
 
         const vaudMarker = L.marker(vaudCoords, {
-            icon: L.divIcon({
-                className: 'expedition-marker',
-                html: `
+            icon: this.markerIcon(`
                     <div style="position: relative; width: 20px; height: 20px;">
                         <div class="marker-pulse" style="
                             position: absolute;
@@ -373,12 +387,9 @@ class ExpeditionMap {
                             cursor: pointer;
                         "></div>
                     </div>
-                `,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            }),
+                `),
             pane: 'markerPane'
-        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Vaud</h3><p class="popup-description">Along the shores of Lake Léman past Geneva, where the vineyards of Lavaux climb the hillsides and Lausanne\'s old town looks out over the water.</p></div>', { className: 'expedition-popup-wrapper' });
+        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Vaud</h3><p class="popup-description">Along the shores of Lake Léman past Geneva, where the vineyards of Lavaux climb the hillsides and Lausanne\'s old town looks out over the water.</p></div>', this.popupOptions());
         vaudMarker.addTo(this.markersLayer);
 
         const connectorLine = L.polyline([genevaCoords, vaudCoords], {
@@ -395,9 +406,7 @@ class ExpeditionMap {
             (genevaCoords[1] + vaudCoords[1]) / 2
         ];
         const mergedMarker = L.marker(midpoint, {
-            icon: L.divIcon({
-                className: 'expedition-marker',
-                html: `
+            icon: this.markerIcon(`
                     <div style="position: relative; width: 20px; height: 20px;">
                         <div class="marker-pulse" style="
                             position: absolute;
@@ -415,12 +424,9 @@ class ExpeditionMap {
                             <span style="position:absolute;bottom:3.5px;right:3.5px;width:7px;height:7px;background:#AB8476;border-radius:50%;"></span>
                         </div>
                     </div>
-                `,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            }),
+                `),
             pane: 'markerPane'
-        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Geneva & Vaud</h3><p class="popup-description">Two neighbouring cantons along Lake Léman. Zoom in to tell them apart.</p></div>', { className: 'expedition-popup-wrapper' });
+        }).bindPopup('<div class="expedition-popup"><h3 class="popup-title">Geneva & Vaud</h3><p class="popup-description">Two neighbouring cantons along Lake Léman. Zoom in to tell them apart.</p></div>', this.popupOptions());
 
         const MERGE_BELOW_ZOOM = 7;
         const updateMerge = () => {
@@ -646,9 +652,41 @@ class ExpeditionMap {
         console.log('Legend populated with', this.legendItems.length, 'items');
     }
 
+    bindMapControl(el, label, action) {
+        el.setAttribute('role', 'button');
+        el.tabIndex = 0;
+        el.title = label;
+        el.setAttribute('aria-label', label);
+        el.addEventListener('click', action);
+        el.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                action();
+            }
+        });
+    }
+
     addMapControls() {
         const mapContainer = document.getElementById('map');
         if (!mapContainer) return;
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'map-toolbar';
+        toolbar.setAttribute('role', 'group');
+        toolbar.setAttribute('aria-label', 'Map focus');
+
+        const placeToolbar = () => {
+            const stacked = window.innerWidth <= 1024;
+            if (stacked) {
+                if (toolbar.previousElementSibling !== mapContainer) {
+                    mapContainer.after(toolbar);
+                }
+            } else if (toolbar.parentElement !== mapContainer) {
+                mapContainer.appendChild(toolbar);
+            }
+        };
+        placeToolbar();
+        window.addEventListener('resize', placeToolbar);
 
         const occitanieBtn = document.createElement('div');
         occitanieBtn.className = 'map-control-btn occitanie-focus-btn';
@@ -656,7 +694,7 @@ class ExpeditionMap {
         // so it's drawn as an inline SVG instead: a plus-shaped body with 3 balls
         // fanned out at the end of each of the 4 arms.
         occitanieBtn.innerHTML = `
-            <svg class="control-emoji occitan-cross" viewBox="0 0 100 100" fill="currentColor">
+            <svg class="control-emoji occitan-cross" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
                 <path d="M42,8 H58 V42 H92 V58 H58 V92 H42 V58 H8 V42 H42 Z"/>
                 <circle cx="50" cy="6" r="7"/>
                 <circle cx="36" cy="15" r="7"/>
@@ -671,23 +709,20 @@ class ExpeditionMap {
                 <circle cx="85" cy="36" r="7"/>
                 <circle cx="85" cy="64" r="7"/>
             </svg>`;
-        occitanieBtn.title = 'Focus on Occitanie';
-        occitanieBtn.onclick = () => this.focusOccitanie();
-        mapContainer.appendChild(occitanieBtn);
+        this.bindMapControl(occitanieBtn, 'Focus on Occitanie', () => this.focusOccitanie());
+        toolbar.appendChild(occitanieBtn);
 
         const europeBtn = document.createElement('div');
         europeBtn.className = 'map-control-btn europe-focus-btn';
-        europeBtn.innerHTML = '<span class="control-emoji">🏰</span>';
-        europeBtn.title = 'Focus on Europe';
-        europeBtn.onclick = () => this.focusEurope();
-        mapContainer.appendChild(europeBtn);
+        europeBtn.innerHTML = '<span class="control-emoji" aria-hidden="true">🏰</span>';
+        this.bindMapControl(europeBtn, 'Focus on Europe', () => this.focusEurope());
+        toolbar.appendChild(europeBtn);
 
         const compassDiv = document.createElement('div');
         compassDiv.className = 'map-control-btn compass-rose';
-        compassDiv.innerHTML = '<span class="control-emoji compass-emoji">🌍</span>';
-        compassDiv.title = 'Focus on World (Press R)';
-        compassDiv.onclick = () => this.resetMapView();
-        mapContainer.appendChild(compassDiv);
+        compassDiv.innerHTML = '<span class="control-emoji compass-emoji" aria-hidden="true">🌍</span>';
+        this.bindMapControl(compassDiv, 'Reset view', () => this.resetMapView());
+        toolbar.appendChild(compassDiv);
     }
 
     resetMapView() {
@@ -830,11 +865,13 @@ class ExpeditionMap {
         body.innerHTML = this.createDetailedLogHTML(location);
         this.map.closePopup();
         modal.hidden = false;
+        document.body.classList.add('modal-open');
     }
 
     closeDetailedLog() {
         const modal = document.getElementById('detailedLogModal');
         if (modal) modal.hidden = true;
+        document.body.classList.remove('modal-open');
     }
   }
   
