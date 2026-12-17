@@ -1265,8 +1265,61 @@
       }
   }
 
-  /* Phones: one column, a taller map, and a bottom sheet for the detailed log. */
+  /* Phones: one column, a taller map, and a bottom sheet for the detailed log.
+     The header is a single row: title on the left, links on the right. */
   @media (max-width: 720px) {
+      .logpose-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+          padding: 4px 6px 4px 8px;
+      }
+
+      .logpose-titles {
+          width: auto;
+          max-width: none;
+          flex: 0 1 auto;
+          min-width: 0;
+          justify-content: flex-start;
+      }
+
+      .logpose-title {
+          font-size: 15px;
+          letter-spacing: 0;
+          white-space: nowrap;
+      }
+
+      .logpose-anchor {
+          font-size: 0.85em;
+      }
+
+      .logpose-navbar {
+          width: auto;
+          flex: 0 0 auto;
+          justify-content: flex-end;
+          min-width: 0;
+      }
+
+      .logpose-navbar .nav_bar_lg {
+          width: auto;
+      }
+
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu {
+          flex-wrap: nowrap;
+          justify-content: flex-end;
+          gap: 2px;
+      }
+
+      .logpose-navbar .nav_bar_lg .desktop_nav_menu .nav_li_projects {
+          min-height: 44px;
+          min-width: 44px;
+          padding: 0 7px;
+          font-size: 13px;
+          white-space: nowrap;
+          flex: 0 0 auto;
+      }
+
       #map.expedition-map {
           height: clamp(300px, 58dvh, 520px);
       }
