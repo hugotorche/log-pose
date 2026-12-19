@@ -17,9 +17,9 @@ app.get('/tiles/:z/:x/:y.png', async (req, res) => {
   if (!MAP_TILE_TOKEN) {
     return res.status(503).send('Map tiles are not configured');
   }
-  // 512 matches Leaflet tileSize 512 / zoomOffset -1. A 256 image stretched
-  // to that size is soft on a desktop screen.
-  const tileUrl = `https://api.maptiler.com/maps/aquarelle/512/${z}/${x}/${y}.png?key=${MAP_TILE_TOKEN}`;
+  // MapTiler's default raster tile is 512px. The /256/ path is the soft one.
+  // Leaflet is already set to tileSize 512 and zoomOffset -1.
+  const tileUrl = `https://api.maptiler.com/maps/aquarelle/${z}/${x}/${y}.png?key=${MAP_TILE_TOKEN}`;
   try {
     const response = await fetch(tileUrl);
     if (!response.ok) {
