@@ -20,4 +20,4 @@ flyctl deploy --remote-only --ha=false --yes
 
 ## Layout
 
-Above 1024px the map takes the remaining width and the side column is 360–420px. The status card and the legend stack and scroll. From 721px to 1024px the map stays full width and the two panels sit side by side. Below 720px the page is one column. Do not redo that phone layout. Map tiles are 512px, matching Leaflet `tileSize: 512` and `zoomOffset: -1`. The sepia filter is on the tile pane only.
+Above 1024px the map takes the remaining width and the side column stays 280px. The status card and the legend stack and scroll. From 721px to 1024px the map stays full width and the two panels sit side by side. Below 720px the page is one column. Do not redo that phone layout. Map tiles are 512px, matching Leaflet `tileSize: 512` and `zoomOffset: -1`. The sepia filter is on the tile pane only.

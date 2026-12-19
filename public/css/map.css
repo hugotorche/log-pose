@@ -1013,14 +1013,14 @@
       }
   }
   
-  /* Wide screens: one side column, wide enough for the journey lines,
-     cards only as tall as their text. Phones and tablets keep the grids below. */
+  /* Wide screens: the side column stays 280px, as before.
+     Phones and tablets keep the grids below. */
   @media (min-width: 1025px) {
       .expedition-container {
           grid-template-areas:
               "header header"
               "map side";
-          grid-template-columns: 1fr minmax(360px, 420px);
+          grid-template-columns: 1fr 280px;
           grid-template-rows: auto minmax(0, 1fr);
       }
 
