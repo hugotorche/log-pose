@@ -11,22 +11,25 @@ const MAP_TILE_TOKEN = process.env.MAP_TILE_TOKEN;
 
 app.get('/tiles/:z/:x/:y.png', async (req, res) => {
   const { z, x, y } = req.params;
-  const tileUrl = `https://api.maptiler.com/maps/aquarelle/256/${z}/${x}/${y}.png?key=${MAP_TILE_TOKEN}`;
-  console.log('Fetching tile:', tileUrl);
+  if (!/^\d+$/.test(z) || !/^\d+$/.test(x) || !/^\d+$/.test(y)) {
+    return res.status(400).send('Bad tile');
+  }
+  if (!MAP_TILE_TOKEN) {
+    return res.status(503).send('Map tiles are not configured');
+  }
+  // 512 matches Leaflet tileSize 512 / zoomOffset -1. A 256 image stretched
+  // to that size is soft on a desktop screen.
+  const tileUrl = `https://api.maptiler.com/maps/aquarelle/512/${z}/${x}/${y}.png?key=${MAP_TILE_TOKEN}`;
   try {
     const response = await fetch(tileUrl);
-    console.log('Tile fetch status:', response.status);
     if (!response.ok) {
-      const text = await response.text();
-      console.error('Tile fetch failed:', response.status, text);
       return res.status(response.status).send('Tile not found');
     }
     res.set('Content-Type', 'image/png');
-    // Convert 'web' ReadableStream to Node.js stream
-    const nodeStream = Readable.fromWeb(response.body);
-    nodeStream.pipe(res);
+    res.set('Cache-Control', 'public, max-age=86400');
+    Readable.fromWeb(response.body).pipe(res);
   } catch (err) {
-    console.error('Error fetching tile:', err);
+    console.error('Error fetching tile');
     res.status(500).send('Error fetching tile');
   }
 });

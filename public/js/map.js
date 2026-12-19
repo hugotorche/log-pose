@@ -144,7 +144,12 @@ class ExpeditionMap {
         crossOrigin: true
     }).addTo(this.map);
 
-    this.map.getContainer().style.filter = 'sepia(15%) brightness(0.75)';
+    // Tint the tiles only. A filter on the whole map softens markers and routes.
+    this.map.getPane('tilePane').style.filter = 'sepia(15%) brightness(0.75)';
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => this.map.invalidateSize());
+      observer.observe(this.map.getContainer());
+    }
     this.map.createPane('markerPane');
     this.map.getPane('markerPane').style.zIndex = 650;
     this.map.createPane('arrowPane');

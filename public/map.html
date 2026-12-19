@@ -41,21 +41,23 @@
         <!-- Map Container -->
         <div id="map" class="expedition-map"></div>
 
-        <!-- Journey Info placeholder and HTML injection -->
-        <div id="journeyInfo"></div>
+        <!-- On a wide screen these two cards share one column. Below 1024px
+             the wrapper is display:contents, so the phone and tablet grids
+             still place them on their own. -->
+        <aside class="expedition-side">
+            <div id="journeyInfo"></div>
+            <div class="expedition-legend">
+                <h3 class="legend-title">📜 Navigation Details</h3>
+                <div class="legend-items" id="legendItems">
+                    <!-- Legend items will be populated by JavaScript -->
+                </div>
+            </div>
+        </aside>
         <script>
         fetch('journey-info.html')
             .then(response => response.text())
             .then(html => document.getElementById('journeyInfo').innerHTML = html);
         </script>
-
-        <!-- Legend -->
-        <div class="expedition-legend">
-            <h3 class="legend-title">📜 Navigation Details</h3>
-            <div class="legend-items" id="legendItems">
-                <!-- Legend items will be populated by JavaScript -->
-            </div>
-        </div>
     </div>
 
     <!-- Detailed Log Modal -->

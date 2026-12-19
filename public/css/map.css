@@ -678,6 +678,10 @@
       background: rgba(0, 0, 0, 0.2);
       border-radius: var(--radius-base);
   }
+
+  .current-location > span:last-child {
+      min-width: 0;
+  }
   
   .status-indicator {
       width: 12px;
@@ -1009,8 +1013,41 @@
       }
   }
   
+  /* Wide screens: one side column, wide enough for the journey lines,
+     cards only as tall as their text. Phones and tablets keep the grids below. */
+  @media (min-width: 1025px) {
+      .expedition-container {
+          grid-template-areas:
+              "header header"
+              "map side";
+          grid-template-columns: 1fr minmax(360px, 420px);
+          grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .expedition-side {
+          grid-area: side;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-8);
+          overflow-y: auto;
+      }
+
+      #journeyInfo {
+          overflow: visible;
+      }
+
+      .journey-info {
+          height: auto;
+      }
+  }
+
   /* Phones and tablets: stack the expedition, keep the desktop grid above 1024px. */
   @media (max-width: 1024px) {
+      .expedition-side {
+          display: contents;
+      }
+
       body {
           overflow-x: hidden;
           overflow-y: auto;
