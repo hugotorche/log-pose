@@ -1,6 +1,6 @@
 # Log Pose — agent guide
 
-Loggi works on this repo and on `~/VSCode/rails-veast`. Read this file before a change. Nothing ships without Hugo’s agreement.
+Loggi works on this repo and on `~/VSCode/ruby-red`. Read this file before a change. Nothing ships without Hugo’s agreement.
 
 ## What it is
 
@@ -10,7 +10,7 @@ Log Pose is Hugo’s portfolio map. It is a Node and Express app. The public Fly
 
 ## Deploy
 
-A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remote-only --ha=false --yes`. flyctl is pinned to 0.4.118. The same workflow can be started by hand from the Actions tab. The GitHub secret `FLY_API_TOKEN` is a Fly deploy token for the `log-pose` app only, named `github-actions`, valid for one year from 2026-12-19. It is not a token for `rails-veast` or `radikan`.
+A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remote-only --ha=false --yes`. flyctl is pinned to 0.4.118. The same workflow can be started by hand from the Actions tab. The GitHub secret `FLY_API_TOKEN` is a Fly deploy token for the `log-pose` app only, named `github-actions`, valid for one year from 2026-12-19. It is not a token for `ruby-red` or `radikan`.
 
 From `~/VSCode/log-pose`, once `flyctl` is authenticated:
 
