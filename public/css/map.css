@@ -1135,6 +1135,10 @@ a:hover {
   cursor: not-allowed;
 }
 
+.step-nav-play-btn {
+  min-width: 4.6em;
+}
+
 .step-nav-status {
   display: flex;
   flex-direction: column;
@@ -1187,6 +1191,12 @@ a:hover {
   .step-nav-btn {
     min-height: 44px;
     min-width: 88px;
+  }
+
+  .step-nav-play-btn {
+    min-width: 64px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .map-toolbar {
