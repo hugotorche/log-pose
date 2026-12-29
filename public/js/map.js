@@ -696,7 +696,7 @@ class ExpeditionMap {
         };
 
         this.map.once('moveend', reveal);
-        this.map.flyTo(locationStep.coordinates, 8, { duration: 0.75 });
+        this.map.flyTo(locationStep.coordinates, 7, { duration: 0.75 });
         window.setTimeout(reveal, 900);
     }
 
