@@ -556,6 +556,8 @@ class ExpeditionMap {
         const nav = document.createElement('nav');
         nav.className = 'step-nav';
         nav.setAttribute('aria-label', 'Journey steps');
+        L.DomEvent.disableClickPropagation(nav);
+        L.DomEvent.disableScrollPropagation(nav);
 
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
