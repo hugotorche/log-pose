@@ -1,7 +1,7 @@
 <a id="readme-top"></a>
 
 <div align="center">
-    <h3><a href="https://log-pose-a0b2ccce9f1c.herokuapp.com/"><strong>Log Pose App</strong></a></h3>
+    <h3><a href="https://log-pose.fly.dev/"><strong>Log Pose App</strong></a></h3>
     <a href="https://ch.linkedin.com/in/hugotorche">LinkedIn</a>
     &middot;
     <a href="https://github.com/hugotorche">GitHub</a>
@@ -42,56 +42,30 @@ The name Log Pose is inspired from One Piece, it's a compass that helps the navi
 
 * External Tools:
 
-    * [![Heroku][Heroku.com]][Heroku-url]
+    * [![Fly.io][Fly.io]][Fly-url]
     * [![Perplexity][Perplexity.ai]][Perplexity-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Local commands
 
-Below are the useful commands related to app run and deployment process:
+```sh
+npm install
+export MAP_TILE_TOKEN=map-tile-token
+npm start
+```
 
-* Install node-fetch
+The app listens on port 3000, or on `PORT` when that variable is set.
 
-  ```sh
-  /opt/homebrew/bin/npm install node-fetch
-  ```
+## Deploy
 
-* Export the map token
+A push to `main` deploys the Fly app `log-pose`. From a checkout with `flyctl` authenticated:
 
-  ```sh
-  export MAP_TILE_TOKEN=map-tile-token
-  ```
+```sh
+flyctl deploy --remote-only --ha=false --yes
+```
 
-* Check the app size
-
-  ```sh
-  du -sh .
-  ```
-
-* Run the app locally
-
-  ```sh
-  /opt/homebrew/bin/node app.js
-  ```
-
-* Create Heroku app
-
-  ```sh
-  heroku create log-pose-app
-  ```
-
-* Deploy to Heroku
-
-  ```sh
-  git push heroku main
-  ```
-
-* Config Heroku variable
-
-  ```sh
-  heroku config:set MAP_TILE_TOKEN=map-tile-token
-  ```
+Set the map token as a Fly secret named `MAP_TILE_TOKEN`. Do not commit the token.
 
 ## Roadmap
 
@@ -109,5 +83,5 @@ Below are the useful commands related to app run and deployment process:
 [Node-url]: https://nodejs.org/
 [Perplexity.ai]: https://img.shields.io/badge/Perplexity-1FB8CD?logo=perplexity&logoColor=fff
 [Perplexity-url]: https://perplexity.ai/
-[Heroku.com]: https://img.shields.io/badge/Heroku-430098?logo=heroku&logoColor=fffe
-[Heroku-url]: https://www.heroku.com/
+[Fly.io]: https://img.shields.io/badge/Fly.io-24175B?logo=flydotio&logoColor=white
+[Fly-url]: https://fly.io/

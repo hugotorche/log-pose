@@ -1,6 +1,5 @@
-/.git
-/node_modules
-.dockerignore
+.git
+node_modules
 .env
-Dockerfile
-fly.toml
+env.js
+public/env.js

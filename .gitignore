@@ -1,1 +1,4 @@
-/env.js
+node_modules/
+.env
+env.js
+public/env.js
