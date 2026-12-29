@@ -34,6 +34,13 @@ class ExpeditionMap {
         }
       ];
       this.markers = [];
+      this.currentStepIndex = -1;
+      this.stepNav = null;
+      this.stepNavName = null;
+      this.stepNavCount = null;
+      this.stepPrevBtn = null;
+      this.stepNextBtn = null;
+      this.stepMoveToken = 0;
       this.init();
     }
 
@@ -46,11 +53,18 @@ class ExpeditionMap {
       this.addCurvedRoutesAndArrows();
       this.populateLegend();
       this.addMapControls();
+      this.addStepNav();
       this.setupDetailedLogModal();
+      this.bindStepRouting();
       this.startPulsingAnimation();
 
       setTimeout(() => {
-        this.resetMapView();
+        const index = this.stepIndexFromHash();
+        if (index >= 0) {
+          this.goToStep(index, { updateHash: false });
+        } else {
+          this.resetMapView();
+        }
       }, 1000);
     }
 
@@ -206,13 +220,15 @@ class ExpeditionMap {
 
     popupOptions() {
         const phone = window.innerWidth <= 720;
+        const desktop = window.innerWidth > 1024;
         const sidePad = phone ? 68 : 24;
+        const bottomPad = desktop ? 88 : 16;
         const maxWidth = phone ? Math.min(280, Math.max(200, window.innerWidth - sidePad - 28)) : 320;
         return {
             maxWidth,
             autoPan: true,
             autoPanPaddingTopLeft: L.point(sidePad, 16),
-            autoPanPaddingBottomRight: L.point(16, 16),
+            autoPanPaddingBottomRight: L.point(16, bottomPad),
             className: 'expedition-popup-wrapper'
         };
     }
@@ -247,6 +263,8 @@ class ExpeditionMap {
 
         marker.on('click', (e) => {
             this.onMarkerClick(loc, e);
+            const index = this.locations.findIndex((item) => item.id === loc.id);
+            if (index >= 0) this.setCurrentStep(index);
         });
       }
     }
@@ -526,7 +544,189 @@ class ExpeditionMap {
         toolbar.appendChild(compassDiv);
     }
 
-    resetMapView() {
+    addStepNav() {
+        const mapContainer = document.getElementById('map');
+        if (!mapContainer) return;
+
+        const nav = document.createElement('nav');
+        nav.className = 'step-nav';
+        nav.setAttribute('aria-label', 'Journey steps');
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'step-nav-btn';
+        prevBtn.textContent = 'Previous';
+        prevBtn.addEventListener('click', () => this.goToPreviousStep());
+
+        const status = document.createElement('p');
+        status.className = 'step-nav-status';
+        status.setAttribute('aria-live', 'polite');
+
+        const count = document.createElement('span');
+        count.className = 'step-nav-count';
+        const name = document.createElement('span');
+        name.className = 'step-nav-name';
+        status.append(count, name);
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'step-nav-btn';
+        nextBtn.textContent = 'Next';
+        nextBtn.addEventListener('click', () => this.goToNextStep());
+
+        nav.append(prevBtn, status, nextBtn);
+
+        const placeStepNav = () => {
+            const stacked = window.innerWidth <= 1024;
+            if (stacked) {
+                if (nav.previousElementSibling !== mapContainer) {
+                    mapContainer.after(nav);
+                }
+            } else if (nav.parentElement !== mapContainer) {
+                mapContainer.appendChild(nav);
+            }
+        };
+        placeStepNav();
+        window.addEventListener('resize', placeStepNav);
+
+        this.stepNav = nav;
+        this.stepNavName = name;
+        this.stepNavCount = count;
+        this.stepPrevBtn = prevBtn;
+        this.stepNextBtn = nextBtn;
+        this.updateStepNav();
+    }
+
+    bindStepRouting() {
+        window.addEventListener('hashchange', () => this.applyHashStep());
+        window.addEventListener('popstate', () => this.applyHashStep());
+    }
+
+    applyHashStep() {
+        const index = this.stepIndexFromHash();
+        if (index >= 0) {
+            if (index !== this.currentStepIndex) {
+                this.goToStep(index, { updateHash: false });
+            }
+            return;
+        }
+        if (this.currentStepIndex !== -1) {
+            this.currentStepIndex = -1;
+            this.updateStepNav();
+            this.map.closePopup();
+            this.resetMapView({ clearStep: false });
+        }
+    }
+
+    stepIndexFromHash() {
+        const raw = (location.hash || '').replace(/^#/, '');
+        if (!raw) return -1;
+        let id = raw;
+        try {
+            id = decodeURIComponent(raw);
+        } catch (err) {
+            return -1;
+        }
+        return this.locations.findIndex((loc) => loc.id === id);
+    }
+
+    setStepHash(id) {
+        const base = `${location.pathname}${location.search}`;
+        const next = id ? `${base}#${encodeURIComponent(id)}` : base;
+        const current = `${location.pathname}${location.search}${location.hash}`;
+        if (current !== next) {
+            history.pushState({ step: id || null }, '', next);
+        }
+    }
+
+    setCurrentStep(index, { updateHash = true } = {}) {
+        this.currentStepIndex = index;
+        this.updateStepNav();
+        if (updateHash) {
+            const locationStep = this.locations[index];
+            this.setStepHash(locationStep ? locationStep.id : null);
+        }
+    }
+
+    updateStepNav() {
+        if (!this.stepNav) return;
+
+        const total = this.locations.length;
+        const locationStep = this.locations[this.currentStepIndex];
+        if (locationStep) {
+            this.stepNavCount.textContent = `${this.currentStepIndex + 1} / ${total}`;
+            this.stepNavName.textContent = locationStep.name;
+        } else {
+            this.stepNavCount.textContent = 'Journey';
+            this.stepNavName.textContent = 'Overview';
+        }
+
+        const atStart = this.currentStepIndex <= 0;
+        const atEnd = this.currentStepIndex === total - 1;
+        this.stepPrevBtn.disabled = atStart;
+        this.stepNextBtn.disabled = atEnd;
+        this.stepPrevBtn.setAttribute('aria-disabled', atStart ? 'true' : 'false');
+        this.stepNextBtn.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+    }
+
+    goToPreviousStep() {
+        if (this.currentStepIndex <= 0) return;
+        this.goToStep(this.currentStepIndex - 1);
+    }
+
+    goToNextStep() {
+        const nextIndex = this.currentStepIndex < 0 ? 0 : this.currentStepIndex + 1;
+        if (nextIndex >= this.locations.length) return;
+        this.goToStep(nextIndex);
+    }
+
+    goToStep(index, { updateHash = true } = {}) {
+        const locationStep = this.locations[index];
+        if (!locationStep) return;
+
+        this.closeDetailedLog();
+        this.setCurrentStep(index, { updateHash });
+
+        const token = ++this.stepMoveToken;
+        let revealed = false;
+        const reveal = () => {
+            if (revealed || token !== this.stepMoveToken) return;
+            revealed = true;
+            this.openStepDetails(locationStep);
+        };
+
+        this.map.once('moveend', reveal);
+        this.map.flyTo(locationStep.coordinates, 8, { duration: 0.75 });
+        window.setTimeout(reveal, 900);
+    }
+
+    openStepDetails(locationStep) {
+        const marker = this.markers.find((item) => item.locationId === locationStep.id);
+        if (!marker) return;
+
+        const show = () => {
+            if (this.map.hasLayer(marker)) {
+                marker.openPopup();
+                return true;
+            }
+            return false;
+        };
+
+        if (show()) return;
+        this.map.once('zoomend', () => {
+            show();
+        });
+    }
+
+    resetMapView({ clearStep = true } = {}) {
+        if (clearStep) {
+            this.stepMoveToken += 1;
+            this.currentStepIndex = -1;
+            this.updateStepNav();
+            this.setStepHash(null);
+            this.map.closePopup();
+            this.closeDetailedLog();
+        }
         if (this.markers.length > 0) {
             const group = new L.featureGroup(this.markers);
             this.map.fitBounds(group.getBounds().pad(0.1));
