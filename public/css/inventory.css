@@ -3,14 +3,7 @@
 /* Adventure/parchment theme tokens, local to the Inventory page.
    Values match the rgba() equivalents already used inline further down in this file. */
 :root {
-    --adventure-brown: #8B4513;
-    --adventure-tan: #D2B48C;
-    --adventure-green: #2F4F4F;
     --adventure-orange: #D2691E;
-    --worn-paper: #EDE0C8;
-    --parchment: #F4E8D0;
-    --ink-dark: #2E1D12;
-    --ink-dark-rgb: 46, 29, 18;
     --compass-gold: #FFD700;
 }
 
@@ -21,7 +14,6 @@
     overflow: auto;
     background: none;
     border: none;
-    border-radius: none;
     box-shadow: none;
     direction: rtl;
     -ms-overflow-style: none; /* Hide Scrollbar IE and Edge */
@@ -221,6 +213,17 @@
   }
 }
 
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .item-card {
     background: none;
     border: 1px solid #17174f;
@@ -232,6 +235,7 @@
     overflow: hidden;
     width: 100%;
     min-height: 180px;
+    animation: fadeInUp 0.6s ease-out forwards;
     box-shadow:
       4px 4px 8px rgba(139, 69, 19, 0.2),
       inset 1px 1px 2px rgba(245, 230, 211, 0.8);
@@ -311,14 +315,6 @@
     color: #e8c98a;
     margin: 0;
     line-height: 1.2;
-  }
-
-  .item-category {
-    font-size: var(--font-size-sm);
-    color: #e8c98a;
-    font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 1px;
   }
 
   .item-description {

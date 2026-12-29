@@ -7,42 +7,20 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'
     width='35' height='35'><text y='31' font-size='31'>🧭</text></svg>">
     <title>Log Pose Map</title>
-    
+
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
           crossorigin=""/>
-    
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/map.css">
 </head>
 <body class="page-map">
     <div class="expedition-container">
-        <!-- Map Header placeholder and HTML injection -->
         <div id="mapHeader" style="grid-area: header;"></div>
-        <script>
-        function markCurrentNav() {
-            var path = location.pathname.replace(/\/$/, '') || '/';
-            document.querySelectorAll('.nav_li_projects').forEach(function (link) {
-                if (link.target === '_blank') return;
-                var linkPath = (link.getAttribute('href') || '').replace(/\/$/, '') || '/';
-                if (linkPath === path) link.setAttribute('aria-current', 'page');
-            });
-        }
-        fetch('map-header.html')
-            .then(response => {
-                if (!response.ok) throw new Error('Header unavailable');
-                return response.text();
-            })
-            .then(html => {
-                setHtmlFragment(document.getElementById('mapHeader'), html);
-                markCurrentNav();
-            })
-            .catch(() => {});
-        </script>
 
-        <!-- Map Container -->
         <div id="map" class="expedition-map"></div>
 
         <!-- On a wide screen these two cards share one column. Below 1024px
@@ -57,15 +35,6 @@
                 </div>
             </div>
         </aside>
-        <script>
-        fetch('journey-info.html')
-            .then(response => {
-                if (!response.ok) throw new Error('Journey info unavailable');
-                return response.text();
-            })
-            .then(html => setHtmlFragment(document.getElementById('journeyInfo'), html))
-            .catch(() => {});
-        </script>
     </div>
 
     <!-- Detailed Log Modal -->
@@ -82,9 +51,11 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin=""></script>
-    
+
     <!-- Custom JavaScript -->
     <script src="js/safe-dom.js"></script>
+    <script src="js/places.js"></script>
+    <script src="js/chrome.js"></script>
     <script src="js/map.js"></script>
 </body>
 </html>

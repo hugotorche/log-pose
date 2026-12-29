@@ -19,7 +19,7 @@ function securityHeaders(req, res, next) {
   res.set({
     'Content-Security-Policy': [
       "default-src 'self'",
-      "script-src 'self' https://unpkg.com 'unsafe-inline'",
+      "script-src 'self' https://unpkg.com",
       "style-src 'self' https://unpkg.com 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self' https://r2cdn.perplexity.ai",
