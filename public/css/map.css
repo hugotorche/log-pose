@@ -677,6 +677,17 @@ a:hover {
           min-width: 0;
       }
 
+      body.page-map .expedition-container {
+          grid-template-areas:
+              "header"
+              "map"
+              "steps"
+              "toolbar"
+              "legend"
+              "info";
+          grid-template-rows: auto auto auto auto auto auto;
+      }
+
       .expedition-container {
           height: auto;
           min-height: 100vh;
@@ -908,6 +919,7 @@ a:hover {
           grid-template-areas:
               "header header"
               "map map"
+              "steps steps"
               "toolbar toolbar"
               "info legend";
           grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
@@ -1075,6 +1087,76 @@ a:hover {
 .compass-rose:hover {
   transform: rotate(360deg) scale(1.1);
 }
+
+/* Journey step controls. On desktop they sit on the map; on small screens
+   they take their own row under the map so they never cover a popup. */
+.step-nav {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 8px 10px;
+  background: rgba(42, 32, 48, 0.92);
+  border: 2px solid #17174f;
+  border-radius: var(--radius-lg);
+  box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 4px 8px rgba(0, 0, 0, 0.3);
+  color: #f4f4f4;
+  pointer-events: auto;
+}
+
+.step-nav-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  background: rgba(139, 69, 19, 0.8);
+  border: 2px solid #8b4513;
+  border-radius: var(--radius-base);
+  color: #ffd700;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.step-nav-btn:hover:not(:disabled) {
+  background: #b69c09;
+  color: #fff;
+}
+
+.step-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.step-nav-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.step-nav-count {
+  color: #b0b0b0;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+}
+
+.step-nav-name {
+  color: #ffd700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
   
   /* Ensure proper marker visibility */
   .leaflet-marker-icon {
@@ -1091,6 +1173,22 @@ a:hover {
 
 /* These follow the base control rules so they win on small screens. */
 @media (max-width: 1024px) {
+  .step-nav {
+    grid-area: steps;
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+  }
+
+  .step-nav-btn {
+    min-height: 44px;
+    min-width: 88px;
+  }
+
   .map-toolbar {
     grid-area: toolbar;
     position: static;
@@ -1121,7 +1219,8 @@ a:hover {
   .legend-item:hover,
   .map-control-btn:hover,
   .compass-rose:hover,
-  .popup-button:hover {
+  .popup-button:hover,
+  .step-nav-btn:hover {
     transform: none;
   }
 
