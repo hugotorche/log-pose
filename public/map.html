@@ -31,11 +31,15 @@
             });
         }
         fetch('map-header.html')
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) throw new Error('Header unavailable');
+                return response.text();
+            })
             .then(html => {
-                document.getElementById('mapHeader').innerHTML = html;
+                setHtmlFragment(document.getElementById('mapHeader'), html);
                 markCurrentNav();
-            });
+            })
+            .catch(() => {});
         </script>
 
         <!-- Map Container -->
@@ -55,8 +59,12 @@
         </aside>
         <script>
         fetch('journey-info.html')
-            .then(response => response.text())
-            .then(html => document.getElementById('journeyInfo').innerHTML = html);
+            .then(response => {
+                if (!response.ok) throw new Error('Journey info unavailable');
+                return response.text();
+            })
+            .then(html => setHtmlFragment(document.getElementById('journeyInfo'), html))
+            .catch(() => {});
         </script>
     </div>
 
@@ -76,6 +84,7 @@
             crossorigin=""></script>
     
     <!-- Custom JavaScript -->
+    <script src="js/safe-dom.js"></script>
     <script src="js/map.js"></script>
 </body>
 </html>

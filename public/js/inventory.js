@@ -11,7 +11,10 @@ class RoadTripInventory {
 
     loadInventoryData() {
         fetch('/assets/data/inventory.json')
-          .then(response => response.json())
+          .then(response => {
+            if (!response.ok) throw new Error('Inventory unavailable');
+            return response.json();
+          })
           .then(data => {
             this.inventoryData = data;
             this.items = [...this.inventoryData.inventoryItems];
@@ -82,16 +85,17 @@ class RoadTripInventory {
 
         const uniqueCategories = [...new Set(this.items.map(item => item.category))];
         
-        container.innerHTML = uniqueCategories.map(categoryName => {
+        container.replaceChildren();
+        uniqueCategories.forEach(categoryName => {
             const category = this.categories.find(cat => cat.name === categoryName);
-            if (!category) return '';
-            
-            return `
-                <button class="filter-btn" data-category="${category.name}">
-                    ${category.icon} ${this.capitalizeFirst(category.name)}
-                </button>
-            `;
-        }).join('');
+            if (!category) return;
+
+            const button = document.createElement('button');
+            button.className = 'filter-btn';
+            button.dataset.category = category.name;
+            button.textContent = `${category.icon} ${this.capitalizeFirst(category.name)}`;
+            container.appendChild(button);
+        });
     }
 
     handleCategoryFilter(button) {
@@ -140,16 +144,25 @@ class RoadTripInventory {
         const filteredItems = this.getFilteredItems();
 
         // Clear existing content
-        grid.innerHTML = '';
+        grid.replaceChildren();
 
         if (filteredItems.length === 0) {
-            grid.innerHTML = `
-                <div class="no-items" style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #8B4513;">
-                    <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
-                    <h3>No items found</h3>
-                    <p>Try adjusting your search or filter criteria</p>
-                </div>
-            `;
+            const empty = document.createElement('div');
+            empty.className = 'no-items';
+            empty.style.gridColumn = '1 / -1';
+            empty.style.textAlign = 'center';
+            empty.style.padding = '2rem';
+            empty.style.color = '#8B4513';
+            const icon = document.createElement('div');
+            icon.style.fontSize = '3rem';
+            icon.style.marginBottom = '1rem';
+            icon.textContent = '🔍';
+            const title = document.createElement('h3');
+            title.textContent = 'No items found';
+            const hint = document.createElement('p');
+            hint.textContent = 'Try adjusting your search or filter criteria';
+            empty.append(icon, title, hint);
+            grid.appendChild(empty);
             return;
         }
 
@@ -170,31 +183,46 @@ class RoadTripInventory {
         div.className = `item-card ${item.packed ? 'packed' : ''}`;
         div.dataset.itemId = item.id.toString();
 
-        const essentialBadge = item.essential ? '<span class="essential-badge">Essential</span>' : '';
         const packedStatus = item.packed ? 'Ongoing' : 'Finished';
+        const photoUrl = safeAssetUrl(item.photo);
 
-        div.innerHTML = `
-            <div class="item-header">
-                
-                <img class="item-img" src="${item.photo}"/>
-                <div class="item-info">
-                    <h3 class="item-name">${item.name}</h3>
-                    <h7 class="item-subname">${item.subname ? item.subname : ''}</h7>
-                </div>
-                
-            </div>
-            <p class="item-description">${item.description}</p>
-            <div class="item-status">
-                <div class="item-icon">${category ? category.icon : '📦'}</div>
-                <span class="essential-badge">${this.capitalizeFirst(item.category)}</span>
-                
-                <span class="pack-status ${item.packed ? 'packed' : 'unpacked'}">
-                    ${packedStatus}
-                </span>
-                
-            </div>
-        `;
+        const header = document.createElement('div');
+        header.className = 'item-header';
 
+        const img = document.createElement('img');
+        img.className = 'item-img';
+        if (photoUrl) img.src = photoUrl;
+        img.alt = item.name || '';
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        const name = document.createElement('h3');
+        name.className = 'item-name';
+        name.textContent = item.name || '';
+        const subname = document.createElement('h7');
+        subname.className = 'item-subname';
+        subname.textContent = item.subname ? item.subname : '';
+        info.append(name, subname);
+        header.append(img, info);
+
+        const description = document.createElement('p');
+        description.className = 'item-description';
+        description.textContent = item.description || '';
+
+        const status = document.createElement('div');
+        status.className = 'item-status';
+        const icon = document.createElement('div');
+        icon.className = 'item-icon';
+        icon.textContent = category ? category.icon : '📦';
+        const badge = document.createElement('span');
+        badge.className = 'essential-badge';
+        badge.textContent = this.capitalizeFirst(item.category);
+        const pack = document.createElement('span');
+        pack.className = `pack-status ${item.packed ? 'packed' : 'unpacked'}`;
+        pack.textContent = packedStatus;
+        status.append(icon, badge, pack);
+
+        div.append(header, description, status);
         return div;
     }
 

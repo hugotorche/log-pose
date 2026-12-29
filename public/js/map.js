@@ -166,23 +166,25 @@ class ExpeditionMap {
     // Shared markup for a location's info (name, status, description, dates, highlights).
     // Used by both the map popup and the "Detailed Log" modal to avoid duplicating it twice.
     createLocationDetailsHTML(location) {
-        const statusClass = location.status;
+        const statusClass = ['current', 'completed', 'planned'].includes(location.status)
+            ? location.status
+            : 'completed';
         const statusText = location.status === 'current' ? 'Currently Here' :
                           location.status === 'completed' ? 'Journey Complete' : 'Planned Visit';
 
         return `
-            <h3 class="popup-title">${location.name}</h3>
+            <h3 class="popup-title">${escapeHtml(location.name)}</h3>
             <div class="popup-status ${statusClass}">${statusText}</div>
-            <p class="popup-description">${location.description}</p>
+            <p class="popup-description">${escapeHtml(location.description)}</p>
             <div class="popup-dates">
-                <strong>Arrival:</strong> ${location.startDate}<br>
-                <strong>Departure:</strong> ${location.endDate}
+                <strong>Arrival:</strong> ${escapeHtml(location.startDate)}<br>
+                <strong>Departure:</strong> ${escapeHtml(location.endDate)}
             </div>
             <div class="popup-highlights">
                 <br>
                 <h4>🌟 Highlights</h4>
                 <ul>
-                    ${location.highlights.map(highlight => `<li>${highlight}</li>`).join('')}
+                    ${location.highlights.map(highlight => `<li>${escapeHtml(highlight)}</li>`).join('')}
                 </ul>
             </div>
         `;
@@ -192,7 +194,7 @@ class ExpeditionMap {
         return `
             <div class="expedition-popup">
                 ${this.createLocationDetailsHTML(location)}
-                <button class="popup-button" onclick="expeditionMap.viewDetails('${location.id}')">
+                <button class="popup-button" type="button" data-location-id="${escapeHtml(location.id)}">
                     📖 View Detailed Log
                 </button>
             </div>
@@ -203,14 +205,15 @@ class ExpeditionMap {
     // note when they're filled in. Both are optional so nothing breaks/looks
     // half-empty while photos/notes are still being added per location.
     createDetailedLogHTML(location) {
-        const photoHTML = location.photo
-            ? `<img class="detailed-log-photo" src="${location.photo}" alt="${location.name}" onerror="this.remove()">`
+        const photoUrl = safeAssetUrl(location.photo);
+        const photoHTML = photoUrl
+            ? `<img class="detailed-log-photo" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(location.name)}">`
             : '';
         const noteHTML = location.detailedNote
             ? `
                 <div class="popup-highlights">
                     <h4>📝 Discovery</h4>
-                    <p class="popup-description">${location.detailedNote}</p>
+                    <p class="popup-description">${escapeHtml(location.detailedNote)}</p>
                 </div>`
             : '';
 
@@ -290,6 +293,13 @@ class ExpeditionMap {
         });
 
         marker.bindPopup(this.createPopupContent(loc), this.popupOptions());
+        marker.on('popupopen', () => {
+            const popupEl = marker.getPopup() && marker.getPopup().getElement();
+            const button = popupEl && popupEl.querySelector('.popup-button');
+            if (button) {
+                button.addEventListener('click', () => this.viewDetails(loc.id));
+            }
+        });
         marker.locationId = loc.id;
         marker.addTo(this.markersLayer);
         this.markers.push(marker);
@@ -648,8 +658,8 @@ class ExpeditionMap {
             const legendItem = document.createElement('div');
             legendItem.className = 'legend-item';
             legendItem.innerHTML = `
-                <span class="legend-icon" style="color: ${item.color};">${item.icon}</span>
-                <span class="legend-label">${item.label}</span>
+                <span class="legend-icon">${item.icon}</span>
+                <span class="legend-label">${escapeHtml(item.label)}</span>
             `;
             legendContainer.appendChild(legendItem);
         });
@@ -803,7 +813,11 @@ class ExpeditionMap {
         if (journeyInfo) {
             const currentLocationSpan = journeyInfo.querySelector('.current-location span:last-child');
             if (currentLocationSpan) {
-                currentLocationSpan.innerHTML = `Currently in: <strong>${location.name}</strong>`;
+                currentLocationSpan.replaceChildren();
+                currentLocationSpan.append('Currently in: ');
+                const strong = document.createElement('strong');
+                strong.textContent = location.name;
+                currentLocationSpan.appendChild(strong);
             }
             
             // Add a brief flash effect
@@ -867,7 +881,9 @@ class ExpeditionMap {
         const body = document.getElementById('detailedLogBody');
         if (!modal || !body) return;
 
-        body.innerHTML = this.createDetailedLogHTML(location);
+        setHtmlFragment(body, this.createDetailedLogHTML(location));
+        const photo = body.querySelector('.detailed-log-photo');
+        if (photo) photo.addEventListener('error', () => photo.remove());
         this.map.closePopup();
         modal.hidden = false;
         document.body.classList.add('modal-open');
