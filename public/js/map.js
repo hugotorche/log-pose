@@ -37,10 +37,17 @@ class ExpeditionMap {
       this.currentStepIndex = -1;
       this.stepNav = null;
       this.stepNavName = null;
+      this.stepNavCity = null;
+      this.stepNavCountry = null;
       this.stepNavCount = null;
+      this.stepPlayLabel = null;
       this.stepPrevBtn = null;
       this.stepNextBtn = null;
+      this.stepPlayBtn = null;
       this.stepMoveToken = 0;
+      this.stepPlaying = false;
+      this.stepPlayTimer = null;
+      this.stepPlayDwellMs = 10000;
       this.init();
     }
 
@@ -262,6 +269,7 @@ class ExpeditionMap {
         }
 
         marker.on('click', (e) => {
+            this.pauseStepPlay();
             this.onMarkerClick(loc, e);
             const index = this.locations.findIndex((item) => item.id === loc.id);
             if (index >= 0) this.setCurrentStep(index);
@@ -551,12 +559,34 @@ class ExpeditionMap {
         const nav = document.createElement('nav');
         nav.className = 'step-nav';
         nav.setAttribute('aria-label', 'Journey steps');
+        L.DomEvent.disableClickPropagation(nav);
+        L.DomEvent.disableScrollPropagation(nav);
 
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = 'step-nav-btn';
         prevBtn.textContent = 'Previous';
-        prevBtn.addEventListener('click', () => this.goToPreviousStep());
+        prevBtn.addEventListener('click', () => {
+            this.pauseStepPlay();
+            this.goToPreviousStep();
+        });
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'step-nav-btn step-nav-play-btn';
+        playBtn.setAttribute('aria-label', 'Play journey');
+        playBtn.innerHTML = `
+            <span class="step-nav-play-icon" aria-hidden="true">
+                <svg class="step-nav-icon-play" viewBox="0 0 16 16" focusable="false">
+                    <polygon points="4,2 14,8 4,14" fill="currentColor"/>
+                </svg>
+                <svg class="step-nav-icon-pause" viewBox="0 0 16 16" focusable="false">
+                    <rect x="3" y="2" width="3.5" height="12" fill="currentColor"/>
+                    <rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="step-nav-play-label">Play</span>`;
+        playBtn.addEventListener('click', () => this.toggleStepPlay());
 
         const status = document.createElement('p');
         status.className = 'step-nav-status';
@@ -566,15 +596,23 @@ class ExpeditionMap {
         count.className = 'step-nav-count';
         const name = document.createElement('span');
         name.className = 'step-nav-name';
+        const city = document.createElement('span');
+        city.className = 'step-nav-city';
+        const country = document.createElement('span');
+        country.className = 'step-nav-country';
+        name.append(city, country);
         status.append(count, name);
 
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
         nextBtn.className = 'step-nav-btn';
         nextBtn.textContent = 'Next';
-        nextBtn.addEventListener('click', () => this.goToNextStep());
+        nextBtn.addEventListener('click', () => {
+            this.pauseStepPlay();
+            this.goToNextStep();
+        });
 
-        nav.append(prevBtn, status, nextBtn);
+        nav.append(playBtn, prevBtn, status, nextBtn);
 
         const placeStepNav = () => {
             const stacked = window.innerWidth <= 1024;
@@ -591,9 +629,13 @@ class ExpeditionMap {
 
         this.stepNav = nav;
         this.stepNavName = name;
+        this.stepNavCity = city;
+        this.stepNavCountry = country;
         this.stepNavCount = count;
         this.stepPrevBtn = prevBtn;
         this.stepNextBtn = nextBtn;
+        this.stepPlayBtn = playBtn;
+        this.stepPlayLabel = playBtn.querySelector('.step-nav-play-label');
         this.updateStepNav();
     }
 
@@ -603,6 +645,7 @@ class ExpeditionMap {
     }
 
     applyHashStep() {
+        this.pauseStepPlay();
         const index = this.stepIndexFromHash();
         if (index >= 0) {
             if (index !== this.currentStepIndex) {
@@ -655,10 +698,10 @@ class ExpeditionMap {
         const locationStep = this.locations[this.currentStepIndex];
         if (locationStep) {
             this.stepNavCount.textContent = `${this.currentStepIndex + 1} / ${total}`;
-            this.stepNavName.textContent = locationStep.name;
+            this.setStepNavPlace(locationStep.name);
         } else {
             this.stepNavCount.textContent = 'Journey';
-            this.stepNavName.textContent = 'Overview';
+            this.setStepNavPlace('Overview');
         }
 
         const atStart = this.currentStepIndex <= 0;
@@ -667,6 +710,74 @@ class ExpeditionMap {
         this.stepNextBtn.disabled = atEnd;
         this.stepPrevBtn.setAttribute('aria-disabled', atStart ? 'true' : 'false');
         this.stepNextBtn.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+
+        if (this.stepPlayBtn) {
+            const playDisabled = atEnd && !this.stepPlaying;
+            this.stepPlayBtn.disabled = playDisabled;
+            this.stepPlayBtn.setAttribute('aria-disabled', playDisabled ? 'true' : 'false');
+            this.stepPlayBtn.setAttribute('aria-pressed', this.stepPlaying ? 'true' : 'false');
+            this.stepPlayBtn.classList.toggle('is-playing', this.stepPlaying);
+            if (this.stepPlayLabel) {
+                this.stepPlayLabel.textContent = this.stepPlaying ? 'Pause' : 'Play';
+            }
+            this.stepPlayBtn.setAttribute('aria-label', this.stepPlaying ? 'Pause journey' : 'Play journey');
+        }
+    }
+
+    setStepNavPlace(name) {
+        const splitAt = name.lastIndexOf(', ');
+        if (splitAt === -1) {
+            this.stepNavCity.textContent = name;
+            this.stepNavCountry.textContent = '';
+            return;
+        }
+        this.stepNavCity.textContent = name.slice(0, splitAt);
+        this.stepNavCountry.textContent = name.slice(splitAt + 2);
+    }
+
+    toggleStepPlay() {
+        if (this.stepPlaying) {
+            this.pauseStepPlay();
+            return;
+        }
+        this.startStepPlay();
+    }
+
+    startStepPlay() {
+        if (this.currentStepIndex === this.locations.length - 1) return;
+        this.stepPlaying = true;
+        this.updateStepNav();
+        if (this.currentStepIndex < 0) {
+            this.goToStep(0);
+            return;
+        }
+        this.scheduleStepPlayAdvance();
+    }
+
+    pauseStepPlay() {
+        if (this.stepPlayTimer) {
+            window.clearTimeout(this.stepPlayTimer);
+            this.stepPlayTimer = null;
+        }
+        if (!this.stepPlaying) return;
+        this.stepPlaying = false;
+        this.updateStepNav();
+    }
+
+    scheduleStepPlayAdvance() {
+        if (!this.stepPlaying) return;
+        if (this.stepPlayTimer) {
+            window.clearTimeout(this.stepPlayTimer);
+        }
+        this.stepPlayTimer = window.setTimeout(() => {
+            this.stepPlayTimer = null;
+            if (!this.stepPlaying) return;
+            if (this.currentStepIndex >= this.locations.length - 1) {
+                this.pauseStepPlay();
+                return;
+            }
+            this.goToStep(this.currentStepIndex + 1);
+        }, this.stepPlayDwellMs);
     }
 
     goToPreviousStep() {
@@ -693,10 +804,11 @@ class ExpeditionMap {
             if (revealed || token !== this.stepMoveToken) return;
             revealed = true;
             this.openStepDetails(locationStep);
+            if (this.stepPlaying) this.scheduleStepPlayAdvance();
         };
 
         this.map.once('moveend', reveal);
-        this.map.flyTo(locationStep.coordinates, 8, { duration: 0.75 });
+        this.map.flyTo(locationStep.coordinates, 7, { duration: 0.75 });
         window.setTimeout(reveal, 900);
     }
 
@@ -719,6 +831,7 @@ class ExpeditionMap {
     }
 
     resetMapView({ clearStep = true } = {}) {
+        this.pauseStepPlay();
         if (clearStep) {
             this.stepMoveToken += 1;
             this.currentStepIndex = -1;
@@ -838,6 +951,7 @@ class ExpeditionMap {
         const body = document.getElementById('detailedLogBody');
         if (!modal || !body) return;
 
+        this.pauseStepPlay();
         setHtmlFragment(body, this.createDetailedLogHTML(location));
         const photo = body.querySelector('.detailed-log-photo');
         if (photo) photo.addEventListener('error', () => photo.remove());
