@@ -47,7 +47,7 @@ class ExpeditionMap {
       this.stepMoveToken = 0;
       this.stepPlaying = false;
       this.stepPlayTimer = null;
-      this.stepPlayDwellMs = 10000;
+      this.stepPlayDwellMs = 7000;
       this.init();
     }
 

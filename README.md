@@ -53,7 +53,7 @@ The map, inventory, and labels stay in English. Place text is escaped before it 
 
 ## Using the map
 
-The journey follows Bordeaux, Paris, Copenhagen, Geneva, Tokyo, and São Paulo. Previous and Next fly to the next place at zoom 7 and open its details. Each place also has a hash link, for example `/#tokyo`. Play walks the steps and pauses 10 seconds on each one so the popup can be read. Pause stops the walk. Play also stops on Previous, Next, a marker click, reset view, or the last step.
+The journey follows Bordeaux, Paris, Copenhagen, Geneva, Tokyo, and São Paulo. Previous and Next fly to the next place at zoom 7 and open its details. Each place also has a hash link, for example `/#tokyo`. Play walks the steps and pauses 7 seconds on each one so the popup can be read. Pause stops the walk. Play also stops on Previous, Next, a marker click, reset view, or the last step.
 
 The inventory is at [`/inventory`](https://log-pose.fly.dev/inventory). The resume PDF is at [`/resume`](https://log-pose.fly.dev/resume).
 
