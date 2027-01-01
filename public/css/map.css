@@ -1257,6 +1257,7 @@ a:hover {
   .step-nav {
     gap: 6px;
     padding: 8px;
+    touch-action: pan-y;
   }
 
   .step-nav-btn {
