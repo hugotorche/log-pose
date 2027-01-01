@@ -48,6 +48,11 @@ class ExpeditionMap {
       this.stepPlaying = false;
       this.stepPlayTimer = null;
       this.stepPlayDwellMs = 7000;
+      this.stepSwipeStartX = 0;
+      this.stepSwipeStartY = 0;
+      this.stepSwipeTracking = false;
+      this.stepSwipeConsumed = false;
+      this.stepSwipeMinPx = 48;
       this.init();
     }
 
@@ -636,7 +641,62 @@ class ExpeditionMap {
         this.stepNextBtn = nextBtn;
         this.stepPlayBtn = playBtn;
         this.stepPlayLabel = playBtn.querySelector('.step-nav-play-label');
+        this.bindStepSwipe();
         this.updateStepNav();
+    }
+
+    isPhoneStepSwipe() {
+        return window.innerWidth <= 720;
+    }
+
+    bindStepSwipe() {
+        if (!this.stepNav) return;
+
+        this.stepNav.addEventListener('touchstart', (event) => {
+            this.stepSwipeConsumed = false;
+            if (!this.isPhoneStepSwipe() || event.touches.length !== 1) {
+                this.stepSwipeTracking = false;
+                return;
+            }
+            this.stepSwipeTracking = true;
+            this.stepSwipeStartX = event.touches[0].clientX;
+            this.stepSwipeStartY = event.touches[0].clientY;
+        }, { passive: true });
+
+        this.stepNav.addEventListener('touchend', (event) => {
+            if (!this.stepSwipeTracking) return;
+            this.stepSwipeTracking = false;
+            if (!this.isPhoneStepSwipe()) return;
+
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+
+            const dx = touch.clientX - this.stepSwipeStartX;
+            const dy = touch.clientY - this.stepSwipeStartY;
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
+            if (absX < this.stepSwipeMinPx || absX <= absY) return;
+
+            const goingNext = dx < 0;
+            const stepBtn = goingNext ? this.stepNextBtn : this.stepPrevBtn;
+            if (!stepBtn || stepBtn.disabled) return;
+
+            this.stepSwipeConsumed = true;
+            this.pauseStepPlay();
+            if (goingNext) this.goToNextStep();
+            else this.goToPreviousStep();
+        }, { passive: true });
+
+        this.stepNav.addEventListener('touchcancel', () => {
+            this.stepSwipeTracking = false;
+        }, { passive: true });
+
+        this.stepNav.addEventListener('click', (event) => {
+            if (!this.stepSwipeConsumed) return;
+            this.stepSwipeConsumed = false;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
     }
 
     bindStepRouting() {

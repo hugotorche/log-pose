@@ -17,7 +17,7 @@ Here are the main components:
 * Leaflet map based on a Maptiler custom theme
 * Node and Express lightweight framework to manage map token
 * Advanced formating and animations using JS and CSS
-* Journey steps with Previous, Next, Play, and Pause
+* Journey steps with Previous, Next, Play, Pause, and a phone swipe on the step bar
 * Shareable place links such as [`/#tokyo`](https://log-pose.fly.dev/#tokyo)
 
 The name Log Pose is inspired from One Piece, it's a compass that helps the navigators to find the next island to visit. I liked how the name is simple but also has an adventure and tech style.
@@ -53,7 +53,7 @@ The map, inventory, and labels stay in English. Place text is escaped before it 
 
 ## Using the map
 
-The journey follows Bordeaux, Paris, Copenhagen, Geneva, Tokyo, and São Paulo. Previous and Next fly to the next place at zoom 7 and open its details. Each place also has a hash link, for example `/#tokyo`. Play walks the steps and pauses 7 seconds on each one so the popup can be read. Pause stops the walk. Play also stops on Previous, Next, a marker click, reset view, or the last step.
+The journey follows Bordeaux, Paris, Copenhagen, Geneva, Tokyo, and São Paulo. Previous and Next fly to the next place at zoom 7 and open its details. On a phone, swipe left on the step bar for the next place and swipe right for the previous one. Each place also has a hash link, for example `/#tokyo`. Play walks the steps and pauses 7 seconds on each one so the popup can be read. Pause stops the walk. Play also stops on Previous, Next, a phone swipe on the step bar, a marker click, reset view, or the last step.
 
 The inventory is at [`/inventory`](https://log-pose.fly.dev/inventory). The resume PDF is at [`/resume`](https://log-pose.fly.dev/resume).
 

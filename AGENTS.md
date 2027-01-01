@@ -12,7 +12,7 @@ The app serves `/`, `/inventory`, and `/resume`. Place data lives in `public/js/
 
 ## Journey
 
-Steps follow the place order in `places.js`: Bordeaux, Paris, Copenhagen, Geneva, Tokyo, São Paulo. Previous, Next, and hash links such as `/#tokyo` fly to zoom 7 and open the place popup. Zoom 7 is the lowest step that still keeps Bordeaux separate from Béarn and Geneva separate from Vaud (`mergeBelowZoom: 7`). Play walks the journey with a 7-second pause on each step. Pause, Previous, Next, a marker click, reset view, or the last step stops Play.
+Steps follow the place order in `places.js`: Bordeaux, Paris, Copenhagen, Geneva, Tokyo, São Paulo. Previous, Next, and hash links such as `/#tokyo` fly to zoom 7 and open the place popup. On a phone, a left swipe on the step bar goes to the next step and a right swipe goes to the previous step, the same as those buttons, including stopping Play. Short or mostly vertical gestures are ignored so the page can still scroll. Zoom 7 is the lowest step that still keeps Bordeaux separate from Béarn and Geneva separate from Vaud (`mergeBelowZoom: 7`). Play walks the journey with a 7-second pause on each step. Pause, Previous, Next, a phone swipe on the step bar, a marker click, reset view, or the last step stops Play.
 
 ## Deploy
 
